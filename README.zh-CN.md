@@ -3,8 +3,8 @@
 <p align="center">
   <a href="https://www.npmjs.com/package/dsh-worktree-panel"><img alt="npm 版本" src="https://img.shields.io/npm/v/dsh-worktree-panel?label=npm&color=blue"></a>
   <a href="https://www.npmjs.com/package/dsh-worktree-panel"><img alt="月下载量" src="https://img.shields.io/npm/dm/dsh-worktree-panel?label=%E6%9C%88%E4%B8%8B%E8%BD%BD&color=brightgreen"></a>
-  <a href="https://github.com/HeathHe/dsh-worktree-panel"><img alt="stars" src="https://img.shields.io/github/stars/HeathHe/dsh-worktree-panel?style=social"></a>
-  <a href="https://github.com/HeathHe/dsh-worktree-panel/blob/main/LICENSE"><img alt="许可证" src="https://img.shields.io/github/license/HeathHe/dsh-worktree-panel?color=orange"></a>
+  <a href="https://github.com/bradywatkinson/dsh-worktree-panel"><img alt="stars" src="https://img.shields.io/github/stars/bradywatkinson/dsh-worktree-panel?style=social"></a>
+  <a href="https://github.com/bradywatkinson/dsh-worktree-panel/blob/main/LICENSE"><img alt="许可证" src="https://img.shields.io/github/license/bradywatkinson/dsh-worktree-panel?color=orange"></a>
   <img alt="平台" src="https://img.shields.io/badge/platform-DeepSeek%20Harness%20Web-8A2BE2">
 </p>
 
