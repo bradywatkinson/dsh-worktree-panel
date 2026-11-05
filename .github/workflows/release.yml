@@ -1,0 +1,57 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Verify tag matches package.json version
+        run: |
+          pkg_version="$(node -p "require('./package.json').version")"
+          tag_version="${GITHUB_REF_NAME#v}"
+          if [ "$pkg_version" != "$tag_version" ]; then
+            echo "::error::tag $GITHUB_REF_NAME but package.json version is $pkg_version — bump package.json before tagging"
+            exit 1
+          fi
+
+      - name: Build lib/client.js
+        run: npm run build:pinned
+
+      - name: Test
+        run: npm test
+
+      - name: Pack release tarball
+        id: pack
+        run: |
+          tgz="$(npm pack --silent)"
+          echo "tarball=$tgz" >> "$GITHUB_OUTPUT"
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          TARBALL: ${{ steps.pack.outputs.tarball }}
+        run: |
+          notes="$(git tag -l --format='%(contents)' "$TAG")"
+          if [ -z "$notes" ]; then
+            notes="Release $TAG — dsh-worktree-panel"
+          fi
+          gh release create "$TAG" "$TARBALL" \
+            --title "$TAG" \
+            --notes "$notes" \
+            --verify-tag

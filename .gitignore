@@ -15,3 +15,6 @@ npm-debug.log*
 
 # runtime worktree workspaces (plugin default: <project>/.dsh/workspaces/)
 .dsh/
+
+# CI upstream fetch (scripts/fetch-upstream.mjs)
+upstream-tmp/

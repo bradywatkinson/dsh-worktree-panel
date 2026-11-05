@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build lib/client.js
+        run: npm run build:pinned
+
+      - name: Test
+        run: npm test
+
+      - name: Committed bundle matches the pinned rebuild
+        # Blocking: scripts/upstream.json pins the exact upstream version, so
+        # lib/client.js must be byte-identical to a clean rebuild. If this
+        # fails, run `npm run build:pinned` and commit the regenerated bundle.
+        run: git diff --exit-code lib/client.js

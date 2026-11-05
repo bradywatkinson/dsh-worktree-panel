@@ -82,6 +82,32 @@ DSH_WORKSPACE_BUNDLE=/absolute/path/to/client.js npm run build
 
 ---
 
+## Release pipeline
+
+Releases are tag-driven and publish a GitHub Release (no npm publishing): push a `v*` tag and CI builds, tests, packs the tarball, and creates the release.
+
+```sh
+npm version patch        # or minor / major: bumps package.json, commits, tags vX.Y.Z
+git push origin main --follow-tags
+```
+
+What runs where:
+
+- **CI** (`.github/workflows/ci.yml`, every push to `main` and every PR): installs dependencies, rebuilds `lib/client.js` from the pinned upstream (`npm run build:pinned`), runs the test suite, and fails if the committed `lib/client.js` is not byte-identical to the pinned rebuild.
+- **Release** (`.github/workflows/release.yml`, tags `v*`): verifies the tag matches `package.json`'s version, rebuilds from the pin, tests, `npm pack`s, and creates a GitHub Release carrying the tarball, using the tag annotation as notes.
+
+### Pinned upstream
+
+`scripts/upstream.json` pins the exact `@deepseek-ai/dsh-client-ui-workspace` version that builds `lib/client.js`, for both local and CI builds. The npm artifact is the canonical source (not the desktop app's `app.asar` copy): the app copy is rebuilt per-machine and differs in CSS-module hash seeds under the same version string, so only the npm artifact is byte-reproducible. Bump the pin when supporting a new upstream release:
+
+```sh
+npm run upstream:pin -- 0.2.2-rc.1   # rewrites the pin, rebuilds, runs tests
+```
+
+Review the diff, verify the panel in the GUI, then commit. The plain `npm run build` still prefers the installed desktop app's copy — useful for iterating against the app you run, but never commit its output over a pinned build.
+
+---
+
 ## License
 
 MIT. `lib/client.js` is derived from `@deepseek-ai/dsh-client-ui-workspace`; see `NOTICE` and `LICENSE`.
