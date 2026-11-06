@@ -350,6 +350,26 @@ try {
 }
 writeFileSync("/tmp/wtp-full.html", html)
 
+// Second render: a repo with NO linked worktrees must hide the "Main
+// worktree" title (sessions hang directly under the project row; the branch
+// pill and row actions stay). Re-seed the topology the hook reads on mount.
+const soloFixture = {
+  ...treeFixture,
+  repos: [
+    { ...treeFixture.repos[0], worktrees: [], sessions: [{ id: "s1" }] },
+  ],
+}
+globalThis.fetch = async () => ({ ok: true, json: async () => soloFixture })
+fakeWindow.__wtpInitialTree = soloFixture
+let soloHtml = ""
+try {
+  soloHtml = ReactDOMServer.renderToString(React.createElement(WorkspaceBrowser, props))
+} catch (err) {
+  console.error("SOLO RENDER FAILED:", err && err.stack ? err.stack : err)
+  process.exit(1)
+}
+writeFileSync("/tmp/wtp-solo.html", soloHtml)
+
 const checks = [
   ["nested worktree row", html.includes("feature-01")],
   ["worktree dirty status text", html.includes("有改动") || html.includes("Modified")],
@@ -363,6 +383,9 @@ const checks = [
   ["non-git initialization in more menu", html.includes("初始化 Git 并启用 Worktree")],
   ["no duplicate new-session row", !/>＋ 新会话</.test(html)],
   ["dialog closed by default", !html.includes("创建分支") && !html.includes("Create branch")],
+  ["solo repo: main title row hidden", !soloHtml.includes("主工作树") && !soloHtml.includes("Main worktree") && !soloHtml.includes("dsh-wtp-worktree-row-main")],
+  ["solo repo: main sessions still render", soloHtml.includes("主树上的会话")],
+  ["solo repo: no branch pill or row actions", !soloHtml.includes(">main</button>") && !soloHtml.includes('class="dsh-wtp-pill')],
 ]
 let failed = 0
 if (process.env.DUMP_HTML) console.log("--- html head ---\n" + html.slice(0, 2000) + "\n---")
